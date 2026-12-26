@@ -23,19 +23,22 @@ import { CreateStudentDialogComponent } from './components/class-configuration/c
 import { ClassScoreTableComponent } from './components/class-score-table/class-score-table.component';
 import { ScoreRepresentationComponent } from './components/common/score-representation/score-representation.component';
 import { EditStudentsSingleScoreDialogComponent } from './components/class-score-table/edit-students-single-score-dialog/edit-students-single-score-dialog.component';
-import { TopMarginPipe } from 'src/modules/classes/components/class-score-table/top-margin.pipe';
 import { SelectMultiTargetDialogComponent } from 'src/modules/classes/components/class-score-table/SelectMultiTargetDialog/select-multi-target-dialog.component';
+import { CreateDirectoryDialogComponent } from 'src/modules/classes/components/classes-page/create-directory-dialog/create-directory-dialog.component';
+import { MoveDirectoryDialogComponent } from 'src/modules/classes/components/classes-page/move-directory-dialog/move-directory-dialog.component';
+import { ScoreScaleDialogComponent } from 'src/modules/classes/components/class-score-table/score-scale-dialog/score-scale-dialog.component';
 
 const routes: Routes = [
-  { path: ':classId/score-overview', component: ClassScoreComponent },
-  { path: ':classId/score-table', component: ClassScoreTableComponent },
+  { path: 'classes-page', component: ClassesPageComponent },
+  { path: 'classes-page/:classId/score-overview', component: ClassScoreComponent },
+  { path: 'classes-page/:classId/score-table', component: ClassScoreTableComponent },
   {
-    path: ':classId/score-overview/:studentId',
+    path: 'classes-page/:classId/score-overview/:studentId',
     component: StudentScoreComponent,
   },
-  { path: ':classId', component: ClassConfigurationComponent },
-  { path: ':classId/periods/:periodId', component: PeriodPageComponent },
-  { path: '**', component: ClassesPageComponent },
+  { path: 'classes-page/:classId', component: ClassConfigurationComponent },
+  { path: 'classes-page/:classId/periods/:periodId', component: PeriodPageComponent },
+  { path: '**', redirectTo: 'classes-page' },
 ];
 
 @NgModule({
@@ -54,12 +57,15 @@ const routes: Routes = [
     SingleScoreComponent,
     PercentageRepresentationComponent,
     CreateClassDialogComponent,
+    CreateDirectoryDialogComponent,
+    MoveDirectoryDialogComponent,
     CreatePeriodDialogComponent,
     CreateStudentDialogComponent,
     ClassScoreTableComponent,
     ScoreRepresentationComponent,
     EditStudentsSingleScoreDialogComponent,
     SelectMultiTargetDialogComponent,
+    ScoreScaleDialogComponent,
   ],
   imports: [MaterialModule, CommonModule, GradeCommonModule, ReactiveFormsModule, FormsModule, RouterModule.forChild(routes)],
   providers: [],
