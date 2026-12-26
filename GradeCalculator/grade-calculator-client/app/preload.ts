@@ -1,4 +1,3 @@
-import { StudentCollection } from './dtos/student-collection.model';
 import { CopyGradePeriodDto } from './request/grade-period/copy-grade-period';
 import { MoveGradePeriodDto } from './request/grade-period/move-grade-period';
 import { CreateGradePeriodDto } from './request/grade-period/create-grade-period';
@@ -21,6 +20,8 @@ import { DeleteStudentPeriodDto } from './request/students/delete-student-period
 import { UpdateStudentPeriodDto } from './request/students/update-student-period';
 import { TargetMoveSingleGradeConfigurationDto } from './request/single/target-move-single-grade-configuration';
 import { TargetMoveMultiGradeConfigurationDto } from './request/multi/target-move-multi-grade-configuration';
+import { StudentCollection } from './dtos/student-collection.model';
+import { MoveClassDirectoryRequest } from './request/student-collection/move-class-directory-request';
 
 const { contextBridge, ipcRenderer } = require('electron');
 
@@ -30,12 +31,16 @@ contextBridge.exposeInMainWorld('electron', {
   electron: () => process.versions.electron,
   ping: () => ipcRenderer.invoke('ping'),
 
+  getAllDirectories: () => ipcRenderer.invoke('getAllDirectories'),
+  createDirectory: (directory: string) => ipcRenderer.invoke('createDirectory', directory),
+  deleteDirectory: (directory: string) => ipcRenderer.invoke('deleteDirectory', directory),
   getAllClasses: () => ipcRenderer.invoke('getAllClasses'),
   getClass: (id: string) => ipcRenderer.invoke('getClass', id),
   updateClass: (request: UpdateStudentCollectionDto) => ipcRenderer.send('updateClass', request),
   copyClass: (request: CopyStudentCollectionDto) => ipcRenderer.send('copyClass', request),
   createClass: (request: CreateStudentCollectionDto) => ipcRenderer.send('createClass', request),
   deleteClass: (request: string) => ipcRenderer.send('deleteClass', request),
+  moveClass: (request: MoveClassDirectoryRequest) => ipcRenderer.send('moveClass', request),
 
   updateStudent: (request: UpdateStudentPeriodDto) => ipcRenderer.send('updateStudent', request),
   createStudent: (request: CreateStudentPeriodDto) => ipcRenderer.send('createStudent', request),
@@ -61,6 +66,7 @@ contextBridge.exposeInMainWorld('electron', {
   createGradePeriod: (request: CreateGradePeriodDto) => ipcRenderer.send('createGradePeriod', request),
   deleteGradePeriod: (request: DeleteGradePeriodDto) => ipcRenderer.send('deleteGradePeriod', request),
 
+  directoriesUpdated: (handler: (directories: string[]) => any) => ipcRenderer.on('directoriesupdated', (e, args) => handler(args)),
   studentCollectionUpdated: (handler: (studentCollection: StudentCollection) => any) => ipcRenderer.on('studentcollectionupdated', (e, args) => handler(args)),
   studentCollectionDeleted: (handler: (id: string) => any) => ipcRenderer.on('studentcollectiondeleted', (e, args) => handler(args)),
 });
