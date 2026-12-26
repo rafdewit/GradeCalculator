@@ -1,10 +1,10 @@
-# Plan: multi-school Grade Calculator on React + Supabase
+# Plan: Chalkybits, multi-school software on React + Supabase
 
 Status: **proposal, nothing is built yet**
 
 ## Goal
 
-Replace the Electron/Angular app with a React web app that several schools can use. A person can belong to more than one school, with a different role in each, and gets access to individual classes within a school.
+Replace the Electron/Angular Grade Calculator with **Chalkybits**, a React web app that several schools can use. A person can belong to more than one school, with a different role in each, and gets access to individual classes within a school.
 
 "Class" keeps its current meaning: one group of students in **one course**. Math 1A and History 1A are two classes, so per-class permissions are also per-course permissions.
 
