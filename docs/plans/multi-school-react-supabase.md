@@ -1,6 +1,6 @@
 # Plan: Chalkybits, multi-school software on React + Supabase
 
-Status: **proposal, nothing is built yet**
+Status: **phase 1 (foundation) is built** in `chalkybits/`; later phases are still a proposal
 
 ## Goal
 
