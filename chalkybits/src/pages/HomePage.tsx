@@ -1,28 +1,33 @@
-import { AppBar, Button, Container, Toolbar, Typography } from '@mui/material';
-import { useSession } from '../auth/AuthContext';
-import { supabase } from '../lib/supabase';
+import { CircularProgress, Container, Typography } from '@mui/material';
+import { Navigate } from 'react-router';
+import { AppHeader } from '../components/AppHeader';
+import { ErrorAlert } from '../components/ErrorAlert';
+import { pendingInvite } from '../lib/pendingInvite';
+import { useSchools } from '../schools/useSchools';
 
 export function HomePage() {
-  const session = useSession();
+  const { data: schools, error, isPending } = useSchools();
+
+  if (pendingInvite.get()) return <Navigate to="/invite" replace />;
+  if (schools?.length) return <Navigate to={`/s/${schools[0].id}/classes`} replace />;
 
   return (
     <>
-      <AppBar position="static">
-        <Toolbar sx={{ gap: 2 }}>
-          <Typography variant="h6" component="span" sx={{ flexGrow: 1 }}>
-            Chalkybits
-          </Typography>
-          <Typography component="span">{session?.user.email}</Typography>
-          <Button color="inherit" onClick={() => supabase.auth.signOut({ scope: 'local' })}>
-            Sign out
-          </Button>
-        </Toolbar>
-      </AppBar>
+      <AppHeader />
       <Container component="main" sx={{ py: 4 }}>
-        <Typography variant="h5" component="h1" gutterBottom>
-          No schools yet
-        </Typography>
-        <Typography>You will see your schools here once someone adds you to one.</Typography>
+        <ErrorAlert errors={[error]} />
+        {isPending ? (
+          <CircularProgress aria-label="Loading" />
+        ) : (
+          !error && (
+            <>
+              <Typography variant="h5" component="h1" gutterBottom>
+                No schools yet
+              </Typography>
+              <Typography>You will see your schools here once someone adds you to one.</Typography>
+            </>
+          )
+        )}
       </Container>
     </>
   );

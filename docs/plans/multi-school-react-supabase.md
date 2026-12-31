@@ -1,6 +1,6 @@
 # Plan: Chalkybits, multi-school software on React + Supabase
 
-Status: **phases 1 (foundation) and 2 (permissions) are built** in `chalkybits/`; later phases are still a proposal. The SQL sketch below is superseded by `chalkybits/supabase/migrations/`
+Status: **phases 1 (foundation), 2 (permissions) and 3 (schools and people) are built** in `chalkybits/`; later phases are still a proposal. The SQL sketch below is superseded by `chalkybits/supabase/migrations/`
 
 ## Goal
 
@@ -312,7 +312,9 @@ Each phase is its own PR.
 1. **Foundation:** React project in a new folder, Supabase migrations, login, CI.
 2. **Permissions:** the schema and policies above, plus tests for every role against every table, using two schools. No real data goes in before these pass.
 3. **Schools and people:** school switcher, members page, invites, class access dialog.
-4. **Grading:** classes, students, periods/groups/tests, score table, copy and move.
+4. **Grading:** students, periods/groups/tests, score table, copy and move, score scaling and
+   rounding, and class folders (each teacher arranges their own). Creating, renaming and archiving
+   classes already came with phase 3.
 5. **Import and export:** read the existing JSON files (`Class-*.json` and backups). IDs are regenerated so a file can be imported twice. The import buttons in the current app only log the file, so this is new work.
 6. **Launch:** audit log screen, backups, extra login security for admins, privacy checks.
 7. **Clean-up:** remove the Electron/Angular and .NET apps once the new one covers everything.
@@ -325,6 +327,11 @@ Not included: logins for students or parents, custom roles, permissions per peri
 - **Privacy:** names with grades of (mostly) minors are personal data. Each school will likely need a data processing agreement, plus agreed rules for how long data is kept and how it is deleted.
 - **Email:** invites and password resets need an email provider. For the first version, admins can copy an invite link and send it themselves.
 - **Live updates:** left out of the first version; data refreshes when a window regains focus. If added later, note that Supabase [can't apply RLS to delete events](https://supabase.com/docs/guides/realtime/postgres-changes).
+
+## Decided since
+
+- Archived classes are read-only.
+- The audit log records score changes, not only access changes.
 
 ## Decisions needed
 

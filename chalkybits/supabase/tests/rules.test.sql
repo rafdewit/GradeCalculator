@@ -86,7 +86,7 @@ begin
   return extensions.ok(false, label || ' (succeeded)');
 end $$;
 
-select plan(29);
+select plan(40);
 
 -- Last admin
 select pg_temp.fails('admin', format('select public.set_member(%L, %L, ''teacher'', ''active'')', pg_temp.uid('A'), pg_temp.uid('admin')),
@@ -122,6 +122,35 @@ select is((select token_hash from public.school_invites where email = 'unverifie
 select is((select length(value) from token), 64, 'tokens are long');
 select ok(not exists (select 1 from public.audit_log where details::text like '%token_hash%'),
   'token hashes stay out of the audit log');
+
+-- Score history
+select pg_temp.act('grader', format('update public.grades set score = 9 where student_id = %L', pg_temp.uid('s1')));
+select pg_temp.act('grader', format('update public.grades set score = 9 where student_id = %L', pg_temp.uid('s1')));
+select is((select array_agg(concat(details -> 'before' ->> 'score', '>', details -> 'after' ->> 'score'))
+    from public.audit_log where action = 'grades.update' and actor_id = pg_temp.uid('grader')),
+  array['7>9'], 'a changed score is recorded once, with its old value');
+
+-- Archived classes
+update public.classes set archived_at = now() where id = pg_temp.uid('A1');
+select is(pg_temp.attempt('owner', 'select from public.students'), 2, 'an archived class can still be read');
+select is(pg_temp.attempt('owner', 'update public.students set name = ''X'''), 0, 'its students are read-only');
+select is(pg_temp.attempt('owner', 'update public.grades set score = 1'), 0, 'its scores are read-only');
+select is(pg_temp.attempt('owner', 'update public.grade_items set weight = 2'), 0, 'its structure is read-only');
+select pg_temp.fails('owner', format('select public.move_grade_item(%L, %L, 0)', pg_temp.uid('t1'), pg_temp.uid('p1')),
+  '42501', 'its items cannot be moved');
+select ok(pg_temp.attempt('owner', 'update public.classes set archived_at = null where archived_at is not null') > 0,
+  'the owner can restore it');
+update public.classes set archived_at = null where id = pg_temp.uid('A1');
+
+-- Member list
+select is(pg_temp.attempt('staff', format('select * from public.list_members(%L)', pg_temp.uid('A'))), 9,
+  'members see who is in their school');
+select is(pg_temp.attempt('outsider', format('select * from public.list_members(%L)', pg_temp.uid('A'))), 0,
+  'other schools see nobody');
+select is(pg_temp.attempt('suspended', format('select * from public.list_members(%L)', pg_temp.uid('A'))), 0,
+  'suspended members see nobody');
+select is(pg_temp.attempt('anon', format('select * from public.list_members(%L)', gen_random_uuid())), -1,
+  'signed-out users cannot ask');
 
 -- Losing access
 select pg_temp.act('admin', format('select public.set_member(%L, %L, ''staff'', ''suspended'')', pg_temp.uid('A'), pg_temp.uid('editor')));

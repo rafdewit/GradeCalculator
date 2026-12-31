@@ -1,9 +1,9 @@
 # Chalkybits
 
 Multi-school grade software on React and Supabase. The design and phases are in
-[the plan](../docs/plans/multi-school-react-supabase.md). Phases 1 and 2 are in place:
-you can create an account and sign in, and the database holds schools, classes and grades with their
-access rules. The app has no screens for them yet.
+[the plan](../docs/plans/multi-school-react-supabase.md). Phases 1 to 3 are in place:
+accounts, schools, members, invites, classes and access to them. Grading screens (students, periods,
+tests and scores) come in phase 4.
 
 ## Run it locally
 
@@ -27,6 +27,7 @@ npm test
 npm run build
 npx supabase test db   # database tests, needs `npm run db:start`
 supabase/tests/concurrency.sh   # needs psql
+npm run e2e            # browser test, needs `npm run db:start`, .env.local and psql
 ```
 
 ## Creating a school
@@ -61,4 +62,5 @@ so that unverified email addresses are recognised.
 
 `supabase/config.jsonc` only configures the local stack. In the dashboard of a hosted project, also
 require email confirmation, set the minimum password length to 10, and add the app's URL to the
-allowed redirect URLs.
+allowed redirect URLs, including `<app url>/reset-password`. The host must serve `index.html` for
+every path.

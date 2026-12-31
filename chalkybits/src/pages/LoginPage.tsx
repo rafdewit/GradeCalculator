@@ -42,6 +42,18 @@ export function LoginPage() {
     setBusy(false);
   }
 
+  async function resetPassword(form: HTMLFormElement) {
+    const email = form.elements.namedItem('email') as HTMLInputElement;
+    if (!email.reportValidity()) return;
+    setError('');
+    setNotice('');
+    const { error } = await supabase.auth.resetPasswordForEmail(email.value, {
+      redirectTo: `${redirectTo}reset-password`,
+    });
+    if (error) setError(error.message);
+    else setNotice('If that address has an account, we sent it a link. Open it in this browser.');
+  }
+
   async function signInWith(provider: OAuthProvider) {
     setError('');
     const { error } = await supabase.auth.signInWithOAuth({
@@ -73,6 +85,15 @@ export function LoginPage() {
           <Button type="submit" variant="contained" disabled={busy}>
             {mode === 'signIn' ? 'Sign in' : 'Create account'}
           </Button>
+          {mode === 'signIn' && (
+            <Link
+              component="button"
+              type="button"
+              onClick={(event) => resetPassword(event.currentTarget.closest('form')!)}
+            >
+              Forgot your password?
+            </Link>
+          )}
         </Stack>
 
         <Link

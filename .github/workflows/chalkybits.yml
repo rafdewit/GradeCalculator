@@ -41,3 +41,23 @@ jobs:
       - run: npx supabase db start
       - run: npx supabase test db
       - run: supabase/tests/concurrency.sh
+
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: chalkybits/package-lock.json
+      - run: npm ci
+      - run: npx supabase start -x studio,imgproxy,logflare,vector,edge-runtime,storage-api,realtime,postgres-meta,supavisor
+      - name: Point the app at the local Supabase
+        run: |
+          npx supabase status -o json | node -e '
+            const s = JSON.parse(require("fs").readFileSync(0));
+            console.log(`VITE_SUPABASE_URL=${s.API_URL}\nVITE_SUPABASE_PUBLISHABLE_KEY=${s.PUBLISHABLE_KEY}`);
+          ' > .env.local
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
