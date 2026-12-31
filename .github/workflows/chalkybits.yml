@@ -40,3 +40,4 @@ jobs:
       - run: npm ci
       - run: npx supabase db start
       - run: npx supabase test db
+      - run: supabase/tests/concurrency.sh

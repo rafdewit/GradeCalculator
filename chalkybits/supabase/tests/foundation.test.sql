@@ -13,8 +13,8 @@ select ok(not has_function_privilege('anon', 'public.probe_fn()', 'execute'),
   'a new function is closed to signed-out users');
 select ok(not has_function_privilege('authenticated', 'public.probe_fn()', 'execute'),
   'a new function is closed to signed-in users');
-select ok(not has_schema_privilege('authenticated', 'private', 'usage'),
-  'the private schema is closed');
+select ok(not has_schema_privilege('anon', 'private', 'usage'),
+  'the private schema is closed to signed-out users');
 
 select * from finish();
 rollback;

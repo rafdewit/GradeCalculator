@@ -1,8 +1,9 @@
 # Chalkybits
 
 Multi-school grade software on React and Supabase. The design and phases are in
-[the plan](../docs/plans/multi-school-react-supabase.md). Phase 1 (project, login, CI) is in place:
-you can create an account and sign in. There are no schools or classes yet.
+[the plan](../docs/plans/multi-school-react-supabase.md). Phases 1 and 2 are in place:
+you can create an account and sign in, and the database holds schools, classes and grades with their
+access rules. The app has no screens for them yet.
 
 ## Run it locally
 
@@ -25,7 +26,24 @@ npm run lint
 npm test
 npm run build
 npx supabase test db   # database tests, needs `npm run db:start`
+supabase/tests/concurrency.sh   # needs psql
 ```
+
+## Creating a school
+
+Only the project owner creates schools, by hand. After the first admin has signed up, run this in the
+SQL editor of the dashboard (locally: `psql postgresql://postgres:postgres@127.0.0.1:54322/postgres`):
+
+```sql
+with school as (
+  insert into public.schools (name) values ('School name') returning id
+)
+insert into public.school_members (school_id, user_id, role)
+select school.id, u.id, 'admin' from school, auth.users u where u.email = 'admin@example.com';
+```
+
+Check that it reports one inserted row. Zero means no account has that address, and the school was
+created without an admin.
 
 ## Google and Microsoft login
 

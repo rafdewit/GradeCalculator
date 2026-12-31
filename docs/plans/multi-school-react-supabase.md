@@ -1,6 +1,6 @@
 # Plan: Chalkybits, multi-school software on React + Supabase
 
-Status: **phase 1 (foundation) is built** in `chalkybits/`; later phases are still a proposal
+Status: **phases 1 (foundation) and 2 (permissions) are built** in `chalkybits/`; later phases are still a proposal. The SQL sketch below is superseded by `chalkybits/supabase/migrations/`
 
 ## Goal
 
